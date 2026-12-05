@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Project Sentinel Dashboard</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #0b1120;
+    color: white;
+}
+
+.sidebar {
+    position: fixed;
+    width: 240px;
+    height: 100vh;
+    background: #111b2e;
+    padding: 25px;
+}
+
+.sidebar h2 {
+    color: #38bdf8;
+    margin-bottom: 40px;
+}
+
+.sidebar a {
+    display: block;
+    color: #aab8ca;
+    text-decoration: none;
+    padding: 15px 10px;
+    border-radius: 8px;
+    margin-bottom: 8px;
+}
+
+.sidebar a:hover,
+.sidebar a.active {
+    background: #1e3a5f;
+    color: white;
+}
+
+.main {
+    margin-left: 240px;
+    padding: 30px;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 35px;
+}
+
+.header p {
+    color: #94a3b8;
+    margin-top: 8px;
+}
+
+    .cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    margin-bottom: 30px;
+};
+
+
+.card {
+    background: #17243a;
+    padding: 25px;
+    border-radius: 12px;
+    border: 1px solid #263750;
+}
+
+.card p {
+    color: #94a3b8;
+    margin-bottom: 15px;
+}
+
+.card h2 {
+    font-size: 30px;
+    color: #38bdf8;
+}
+
+.section {
+    background: #17243a;
+    padding: 25px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+    border: 1px solid #263750;
+}
+
+.section h3 {
+    margin-bottom: 20px;
+}
+
+.status {
+    color: #4ade80;
+}
+
+.alert {
+    padding: 15px;
+    border-bottom: 1px solid #334155;
+    color: #cbd5e1;
+}
+
+.footer {
+    color: #64748b;
+    text-align: center;
+    margin-top: 30px;
+}
+
+@media(max-width: 900px) {
+    .cards {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media(max-width: 600px) {
+    .sidebar {
+        position: relative;
+        width: 100%;
+        height: auto;
+    }
+
+    .main {
+        margin-left: 0;
+        padding: 18px;
+    }
+
+    .cards {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="sidebar">
+    <h2>◈ SENTINEL</h2>
+    <a href="#" class="active">▣ Dashboard</a>
+    <a href="#monitoring">◉ Monitoring</a>
+    <a href="#threats">⚠ Threat Detection</a>
+    <a href="#analytics">▥ Analytics</a>
+    <a href="#activity">◷ Activity Logs</a>
+    <a href="#settings">⚙ Settings</a>
+</div>
+
+<div class="main">
+
+    <div class="header">
+        <div>
+            <h1>Operations Dashboard</h1>
+            <p>AI-Powered Operations Management System</p>
+        </div>
+        <div class="status">● System Online</div>
+    </div>
+
+    <div class="cards">
+        <div class="card">
+            <p>CPU Usage</p>
+            <h2 id="cpuUsage">32%</h2>
+        </div>
+        <div class="card">
+            <p>Total Systems</p>
+            <h2 id="totalSystems">24</h2>
+        </div>
+
+        <div class="card">
+            <p>Active Systems</p>
+            <h2 id="activeSystems">21</h2>
+        </div>
+
+        <div class="card">
+            <p>Threat Alerts</p>
+            <h2 id="threatAlerts">03</h2>
+        </div>
+
+        <div class="card">
+            <p>System Health</p>
+            <h2 id="systemHealth">98%</h2>
+        </div>
+    </div>
+
+    <div class="section" id="monitoring">
+        <h3>System Monitoring</h3>
+        <p class="status">● All monitored services are online</p>
+        <br>
+        <p>Server Status: Operational</p>
+        <br>
+        <p>Network Status: Connected</p>
+        <br>
+        <p>AI Engine: Ready</p>
+    </div>
+
+    <div class="section" id="threats">
+        <h3>AI Threat Detection</h3>
+        <div id="threatDetails">
+    <div class="alert">✓ No critical threats reported</div>
+</div>
+<button onclick ="analyzeIncident()">
+    Analyze Incident
+</button>
+<button onclick ="recoverSystem()">
+    Recover System
+</button>
+<button onclick ="verifyRecovery()">
+    Verify Recovery
+</button>
+        
+
+    <div class="section" id="analytics">
+        <h3>Analytics Overview</h3>
+        <p>System Performance: 98%</p>
+        <br>
+        <p>Network Activity: Normal</p>
+        <br>
+        <p>Security Status: Protected</p>
+    </div>
+
+    <div class="section" id="activity">
+        <h3>Recent Activity</h3>
+        <div class="alert">System initialized successfully</div>
+        <div class="alert">Monitoring service started</div>
+        <div class="alert">Dashboard loaded successfully</div>
+    </div>
+
+    <div class="section" id="settings">
+        <h3>Settings</h3>
+        <p>Project Sentinel Configuration</p>
+    </div>
+
+    <div class="footer">
+        PROJECT SENTINEL | AI Operations System
+    </div>
+
+</div>
+<script src ="{{url_for('static',filename='script.js')}}"></script>
+</body>
+</html>
