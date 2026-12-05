@@ -33,7 +33,12 @@ if (data.incident) {
     `;
 }
         document.getElementById("cpuUsage").textContent =
-            data.cpu + "%";     
+            data.cpu + "%";    
+        document.getElementById("ramUsage").textContent =
+            data.ram + "%"; 
+        document.getElementById("diskUsage").textContent =
+            data.disk + "%";    
+       
 
     } catch (error) {
         console.error("Backend connection failed:", error);
