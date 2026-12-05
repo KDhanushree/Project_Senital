@@ -1,139 +1,202 @@
 from flask import Flask, jsonify, render_template
 from datetime import datetime
 import psutil
+import os
+import platform
+
 app = Flask(__name__)
 
-# System Monitoring Data
+# Project Sentinel System Data
 system = {
     "total_systems": 24,
     "active_systems": 21,
-    "cpu": 32,
-    "response_time": 180,
+    "cpu": 0,
+    "ram": 0,
+    "disk": 0,
+    "response_time": 0,
     "availability": 99.9,
-    "system_health": 98,
+    "system_health": 100,
     "status": "Healthy",
     "incident": None,
-    "history": [
-        {
-            "time": datetime.now().strftime("%H:%M:%S"),
-            "event": "System initialized successfully"
-        }
-    ]
+    "alerts": [],
+    "history": []
 }
 
+# Add activity history
+def add_history(message):
+    system["history"].insert(0, {
+        "message": message,
+        "time": datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    })
+    system["history"] = system["history"][:50]
 
-# Dashboard Home
+
+# Read actual server metrics
+def collect_metrics():
+    try:
+        system["cpu"] = psutil.cpu_percent(interval=0.2)
+        system["ram"] = psutil.virtual_memory().percent
+        system["disk"] = psutil.disk_usage("/").percent
+
+        system["alerts"] = []
+
+        if system["cpu"] > 80:
+            system["alerts"].append("High CPU Usage")
+
+        if system["ram"] > 80:
+            system["alerts"].append("High RAM Usage")
+
+        if system["disk"] > 90:
+            system["alerts"].append("High Disk Usage")
+
+        if system["alerts"]:
+            system["status"] = "Warning"
+            system["system_health"] = 75
+        elif system["incident"]:
+            system["status"] = "Degraded"
+        else:
+            system["status"] = "Healthy"
+            system["system_health"] = 100
+
+    except Exception as error:
+        system["status"] = "Monitoring Error"
+        system["alerts"] = ["Unable to collect system metrics"]
+        print("Monitoring Error:", error)
+
+
+# Home Dashboard
 @app.route("/")
 def home():
     return render_template("index.html")
 
 
-# System Status API
+# Live System Status
 @app.route("/api/status")
 def status():
-    system["cpu"]=psutil.cpu_percent(interval=1)
-    system["ram"]=psutil.virtual_memory().percent
-    system["disk"]= psutil.disk_usage('/').percent
+    collect_metrics()
     return jsonify(system)
-# Simulate System Failure (Demo)
+
+
+# Simulate an incident for demonstration
 @app.route("/api/simulate")
 def simulate():
-
-    system["cpu"] = 95
-    system["response_time"] = 1800
-    system["availability"] = 92.5
-    system["system_health"] = 45
-    system["status"] = "Degraded"
-
     system["incident"] = {
-        "severity": "Critical",
-        "title": "High CPU Usage",
-        "cause": None
+        "type": "High Resource Usage",
+        "description": "Simulated system performance issue",
+        "time": datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     }
 
-    system["history"].append({
-        "time": datetime.now().strftime("%H:%M:%S"),
-        "event": "Demo failure detected"
-    })
+    system["status"] = "Degraded"
+    system["system_health"] = 45
 
-    return jsonify(system)
-
-
-# AI Root Cause Analysis (Rule-based Demo)
-@app.route("/api/analyze")
-def analyze():
-
-    if system["incident"] is None:
-        return jsonify({
-            "message": "No incident found"
-        })
-
-    system["incident"]["cause"] = (
-        "Excessive resource consumption "
-        "is causing increased response time."
-    )
-
-    system["history"].append({
-        "time": datetime.now().strftime("%H:%M:%S"),
-        "event": "Root cause analysis completed"
-    })
-
-    return jsonify(system)
-
-
-# Controlled Demo Recovery
-@app.route("/api/recover")
-def recover():
-
-    if not system["incident"] or not system["incident"]["cause"]:
-        return jsonify({
-            "message": "Analyze incident first"
-        }), 400
-
-    system["cpu"] = 25
-    system["response_time"] = 150
-    system["availability"] = 99.95
-    system["system_health"] = 99
-    system["status"] = "Healthy"
-
-    system["history"].append({
-        "time": datetime.now().strftime("%H:%M:%S"),
-        "event": "Demo recovery completed"
-    })
-
-    return jsonify(system)
-
-
-# Recovery Verification
-@app.route("/api/verify")
-def verify():
-
-    healthy = (
-        system["cpu"] < 80
-        and system["response_time"] < 1000
-    )
-
-    if healthy:
-        system["incident"] = None
+    add_history("Demo incident detected")
 
     return jsonify({
-        "verified": healthy,
-        "message": (
-            "Recovery successful"
-            if healthy
-            else "Recovery unsuccessful"
-        ),
-        "system": system
+        "success": True,
+        "message": "Demo incident created",
+        "incident": system["incident"]
     })
 
 
-# Incident History API
+# Root Cause Analysis (Rule-based demo)
+@app.route("/api/analyze")
+def analyze():
+    if not system["incident"]:
+        return jsonify({
+            "success": False,
+            "message": "No active incident to analyze"
+        })
+
+    causes = []
+
+    if system["cpu"] > 80:
+        causes.append("High CPU utilization")
+
+    if system["ram"] > 80:
+        causes.append("High RAM utilization")
+
+    if system["disk"] > 90:
+        causes.append("High disk utilization")
+
+    if not causes:
+        causes.append("Simulated performance incident")
+
+    explanation = "Possible causes: " + ", ".join(causes)
+
+    add_history("Root cause analysis completed")
+
+    return jsonify({
+        "success": True,
+        "analysis": explanation,
+        "type": "Rule-based analysis"
+    })
+
+
+# Recovery Demonstration
+@app.route("/api/recover")
+def recover():
+    if not system["incident"]:
+        return jsonify({
+            "success": False,
+            "message": "No active incident"
+        })
+
+    system["incident"] = None
+    system["status"] = "Recovery Demo Completed"
+    system["system_health"] = 100
+
+    add_history("Recovery demonstration completed")
+
+    return jsonify({
+        "success": True,
+        "message": "Recovery demonstration completed. No actual server configuration was changed."
+    })
+
+
+# Verify Recovery
+@app.route("/api/verify")
+def verify():
+    collect_metrics()
+
+    if system["incident"]:
+        result = False
+        message = "An active incident remains"
+    elif system["alerts"]:
+        result = False
+        message = "Resource threshold alerts are still active"
+    else:
+        result = True
+        message = "System is currently within configured thresholds"
+
+    add_history("Recovery verification performed")
+
+    return jsonify({
+        "success": result,
+        "message": message,
+        "status": system["status"],
+        "cpu": system["cpu"],
+        "ram": system["ram"],
+        "disk": system["disk"]
+    })
+
+
+# Activity History
 @app.route("/api/history")
 def history():
-
     return jsonify(system["history"])
 
 
-# Run Flask Server
+# Server Information
+@app.route("/api/info")
+def info():
+    return jsonify({
+        "platform": platform.system(),
+        "processor": platform.processor(),
+        "python_version": platform.python_version(),
+        "hostname": platform.node()
+    })
+
+
 if __name__ == "__main__":
-    app.run(debug=True)
+    port = int(os.environ.get("PORT", 5000))
+    app.run(host="0.0.0.0", port=port, debug=False)
