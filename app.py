@@ -1,6 +1,6 @@
 from flask import Flask, jsonify, render_template
 from datetime import datetime
-
+import psutil
 app = Flask(__name__)
 
 # System Monitoring Data
@@ -31,9 +31,10 @@ def home():
 # System Status API
 @app.route("/api/status")
 def status():
+    system["cpu"]=psutil.cpu_percent(interval=1)
+    system["ram"]=psutil.virtual_memory().percent
+    system["disk"]= psutil.disk_usage('/').percent
     return jsonify(system)
-
-
 # Simulate System Failure (Demo)
 @app.route("/api/simulate")
 def simulate():

@@ -32,12 +32,9 @@ if (data.incident) {
         <div class="alert">✓ No active incidents</div>
     `;
 }
-        document.getElementById("cpuUsage").textContent =
-            data.cpu + "%";    
-        document.getElementById("ramUsage").textContent =
-            data.ram + "%"; 
-        document.getElementById("diskUsage").textContent =
-            data.disk + "%";    
+        document.getElementById("cpuUsage").textContent = data.cpu + "%";
+document.getElementById("ramUsage").textContent = data.ram + "%";
+document.getElementById("diskUsage").textContent = data.disk + "%";    
        
 
     } catch (error) {
